@@ -2,6 +2,10 @@
 
 An end-to-end product analytics project for measuring activation funnels, weekly retention, and A/B experiment lift. It uses Python's standard library and SQLite, so the complete workflow runs locally without third-party analytics packages.
 
+## Author
+
+Created and maintained by [ruqsmohammed03-rgb](https://github.com/ruqsmohammed03-rgb).
+
 ## Project
 
 - `scripts/generate_data.py` creates a reproducible synthetic dataset.
