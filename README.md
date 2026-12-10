@@ -11,9 +11,11 @@ With 5,000 synthetic users:
 - 49.0% activated after signup
 - 26.6% engaged after signup
 - 5.4% completed purchase
-- The sample treatment result is evaluated against control with a 95% confidence interval and sample-ratio mismatch check
+- Control purchase conversion was 4.36% (108/2,476); treatment was 6.38% (161/2,524).
+- Estimated absolute lift was +2.02 percentage points (95% CI: +0.77 to +3.26 points; p=0.0016).
+- Assignment was 49.5% control / 50.5% treatment (sample-ratio mismatch p=0.497).
 
-The result is illustrative, not a claim about a real product. It demonstrates a complete analytics workflow and a decision framework that can be applied to instrumented production data.
+Under the project's educational decision rule, this synthetic result is labeled `SHIP`. It is illustrative, not evidence about a real product or a recommendation to ship a real change. It demonstrates an analytics workflow and decision framework that can be applied to instrumented production data.
 
 ## Author
 
