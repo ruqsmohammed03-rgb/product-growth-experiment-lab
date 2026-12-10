@@ -37,6 +37,9 @@ class ExperimentComparison:
     p_value: float
     ci_low: float
     ci_high: float
+    srm_observed_control: float
+    srm_observed_treatment: float
+    srm_p_value: float
 
 
 def connect(database: str | Path) -> sqlite3.Connection:
@@ -201,6 +204,13 @@ def experiment_comparison(
         p1 * (1 - p1) / control.users + p2 * (1 - p2) / treatment.users
     )
     margin = 1.96 * difference_se
+    expected_control = (control.users + treatment.users) / 2
+    expected_treatment = expected_control
+    srm_chi_square = (
+        (control.users - expected_control) ** 2 / expected_control
+        + (treatment.users - expected_treatment) ** 2 / expected_treatment
+    )
+    srm_p_value = math.erfc(math.sqrt(srm_chi_square / 2))
     return ExperimentComparison(
         control=control,
         treatment=treatment,
@@ -210,4 +220,7 @@ def experiment_comparison(
         p_value=p_value,
         ci_low=absolute_lift - margin,
         ci_high=absolute_lift + margin,
+        srm_observed_control=control.users / (control.users + treatment.users),
+        srm_observed_treatment=treatment.users / (control.users + treatment.users),
+        srm_p_value=srm_p_value,
     )

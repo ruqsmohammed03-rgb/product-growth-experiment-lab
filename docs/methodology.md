@@ -36,3 +36,12 @@ The Python implementation uses:
 - a 95% confidence interval for treatment minus control
 
 The default decision rule is `SHIP` only when the p-value is below 0.05 and the absolute lift is positive. Otherwise it reports `DO NOT SHIP`. This is an educational decision rule, not a replacement for pre-registration, SRM checks, exposure instrumentation, or guardrail analysis.
+
+## Experiment quality checks
+
+Before interpreting lift, check:
+
+- **Exposure balance:** assignment ratios should match the intended split. The CLI reports a chi-square-style sample ratio mismatch p-value for a 50/50 experiment.
+- **Cohort maturity:** only compare conversion results for users who have completed the full observation window.
+- **Guardrails:** monitor purchase revenue, cancel/refund behavior, latency, errors, and any segments affected by the checkout change.
+- **Decision validation:** confirm the minimum detectable effect and sample size before launch, rather than after seeing the result.

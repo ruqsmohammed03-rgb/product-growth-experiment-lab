@@ -79,6 +79,12 @@ def print_experiment(connection, name: str, target: str) -> None:
     print(f"relative lift: {result.relative_lift:+.1%}")
     print(f"95% CI: [{result.ci_low:+.2%}, {result.ci_high:+.2%}]")
     print(f"two-sided p-value: {result.p_value:.4g}")
+    print(
+        "SRM: "
+        f"control {result.srm_observed_control:.1%}, "
+        f"treatment {result.srm_observed_treatment:.1%}, "
+        f"p={result.srm_p_value:.4g}"
+    )
     print("decision: " + (
         "SHIP" if result.p_value < 0.05 and result.absolute_lift > 0
         else "DO NOT SHIP"

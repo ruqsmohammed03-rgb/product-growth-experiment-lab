@@ -93,6 +93,8 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(result.control.conversions, 1)
         self.assertEqual(result.treatment.users, 2)
         self.assertEqual(result.treatment.conversions, 0)
+        self.assertAlmostEqual(result.srm_observed_control + result.srm_observed_treatment, 1.0)
+        self.assertGreater(result.srm_p_value, 0.0)
 
 
 if __name__ == "__main__":

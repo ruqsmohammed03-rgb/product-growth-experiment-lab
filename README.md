@@ -1,10 +1,30 @@
 # product-growth-experiment-lab
 
-An end-to-end product analytics project for measuring activation funnels, weekly retention, and A/B experiment lift. It uses Python's standard library and SQLite, so the complete workflow runs locally without third-party analytics packages.
+**Can a checkout redesign improve purchases without creating experimentation or retention risks?**
+
+This project builds a reproducible synthetic product dataset and analyzes it as a growth team would: activation funnel, weekly retention cohorts, experiment conversion, statistical uncertainty, and sample-ratio quality checks.
+
+## Executive summary
+
+With 5,000 synthetic users:
+
+- 49.0% activated after signup
+- 26.6% engaged after signup
+- 5.4% completed purchase
+- The sample treatment result is evaluated against control with a 95% confidence interval and sample-ratio mismatch check
+
+The result is illustrative, not a claim about a real product. It demonstrates a complete analytics workflow and a decision framework that can be applied to instrumented production data.
 
 ## Author
 
 Created and maintained by [ruqsmohammed03-rgb](https://github.com/ruqsmohammed03-rgb).
+
+## Business questions
+
+1. Where do users leave the product funnel?
+2. Which weekly cohorts retain users over 1, 2, 4, and 8 weeks?
+3. Did the checkout treatment outperform control?
+4. Is the assignment balanced before the treatment result is trusted?
 
 ## Project
 
