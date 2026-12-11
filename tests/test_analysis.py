@@ -9,6 +9,7 @@ from growth_lab.analysis import (
     funnel,
     retention,
 )
+from growth_lab.dashboard import render_dashboard
 
 
 class AnalysisTests(unittest.TestCase):
@@ -95,6 +96,16 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(result.treatment.conversions, 0)
         self.assertAlmostEqual(result.srm_observed_control + result.srm_observed_treatment, 1.0)
         self.assertGreater(result.srm_p_value, 0.0)
+
+    def test_dashboard_renders_key_metrics_and_caveats(self):
+        output = Path(self.tempdir.name) / "reports" / "dashboard.html"
+        render_dashboard(self.connection, output, "checkout", "purchased")
+
+        document = output.read_text(encoding="utf-8")
+        self.assertIn("Activation funnel", document)
+        self.assertIn("Weekly engaged retention", document)
+        self.assertIn("sample-ratio check p-value", document)
+        self.assertIn("Synthetic demonstration data", document)
 
 
 if __name__ == "__main__":

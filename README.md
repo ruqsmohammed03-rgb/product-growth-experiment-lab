@@ -4,6 +4,8 @@
 
 This project builds a reproducible synthetic product dataset and analyzes it as a growth team would: activation funnel, weekly retention cohorts, experiment conversion, statistical uncertainty, and sample-ratio quality checks.
 
+[View the live dashboard](https://ruqsmohammed03-rgb.github.io/product-growth-experiment-lab/).
+
 ## Executive summary
 
 With 5,000 synthetic users:
@@ -35,6 +37,7 @@ Created and maintained by [ruqsmohammed03-rgb](https://github.com/ruqsmohammed03
 - `sql/funnel.sql`, `sql/retention.sql`, and `sql/experiment.sql` contain portable SQLite analyses.
 - `src/growth_lab/analysis.py` implements funnel, cohort, and experiment calculations.
 - `src/growth_lab/cli.py` provides a human-readable analysis report.
+- `src/growth_lab/dashboard.py` renders a standalone HTML dashboard.
 - `tests/test_analysis.py` verifies core behavior.
 
 ## Quick start
@@ -43,7 +46,12 @@ Created and maintained by [ruqsmohammed03-rgb](https://github.com/ruqsmohammed03
 python3 -m pip install -e .
 growth-lab generate --users 5000 --days 90 --seed 42
 growth-lab analyze
+growth-lab dashboard
 ```
+
+The dashboard is written to `reports/dashboard.html`. It contains the funnel,
+weekly retention cohorts, experiment lift and confidence interval, and sample
+ratio check. Regenerate it after changing the input data.
 
 Or run it from source:
 

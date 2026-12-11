@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .analysis import connect, experiment_comparison, funnel, retention
+from .dashboard import render_dashboard
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +40,15 @@ def build_parser() -> argparse.ArgumentParser:
     experiment = subcommands.add_parser("experiment", help="Evaluate the demo experiment")
     experiment.add_argument("--name", default="checkout_redesign")
     experiment.add_argument("--target", default="purchased")
+
+    dashboard = subcommands.add_parser("dashboard", help="Generate the HTML dashboard")
+    dashboard.add_argument("--name", default="checkout_redesign")
+    dashboard.add_argument("--target", default="purchased")
+    dashboard.add_argument(
+        "--output",
+        type=Path,
+        default=Path("reports/dashboard.html"),
+    )
     return parser
 
 
@@ -127,6 +137,14 @@ def main(argv: list[str] | None = None) -> int:
                 print_experiment(connection, args.name, args.target)
             else:
                 print_experiment(connection, "checkout_redesign", "purchased")
+        if args.command == "dashboard":
+            output = render_dashboard(
+                connection,
+                args.output,
+                args.name,
+                args.target,
+            )
+            print(f"Dashboard: {output}")
     return 0
 
 
