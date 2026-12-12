@@ -82,6 +82,28 @@ class AnalysisTests(unittest.TestCase):
         )
         self.assertEqual([step.users for step in result], [3, 2, 1, 1])
 
+    def test_funnel_does_not_combine_events_from_an_invalid_sequence(self):
+        connection = sqlite3.connect(":memory:")
+        connection.row_factory = sqlite3.Row
+        connection.execute(
+            "CREATE TABLE events (user_id TEXT, event_name TEXT, event_timestamp TEXT)"
+        )
+        connection.executemany(
+            "INSERT INTO events VALUES (?, ?, ?)",
+            [
+                ("u1", "signup", "2025-01-06T10:00:00"),
+                ("u1", "activated", "2025-01-06T05:00:00"),
+                ("u1", "activated", "2025-01-06T20:00:00"),
+                ("u1", "engaged", "2025-01-06T15:00:00"),
+                ("u1", "purchased", "2025-01-06T23:00:00"),
+            ],
+        )
+
+        result = funnel(connection, ["signup", "activated", "engaged", "purchased"])
+
+        self.assertEqual([step.users for step in result], [1, 1, 0, 0])
+        connection.close()
+
     def test_retention_returns_cohort_size_and_rates(self):
         result = retention(self.connection, max_weeks=2)
         self.assertGreaterEqual(len(result), 2)
@@ -95,6 +117,61 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(result.treatment.conversions, 0)
         self.assertAlmostEqual(result.srm_observed_control + result.srm_observed_treatment, 1.0)
         self.assertGreater(result.srm_p_value, 0.0)
+
+    def test_experiment_ignores_conversions_before_assignment(self):
+        self.connection.execute(
+            "INSERT INTO events VALUES (?, ?, ?, ?, ?)",
+            (9, "u2", "purchased", "2025-01-07T09:00:00", "s2"),
+        )
+
+        result = experiment_comparison(self.connection, "checkout", "purchased")
+
+        self.assertEqual(result.treatment.conversions, 0)
+
+    def test_sql_funnel_requires_each_ordered_step(self):
+        connection = sqlite3.connect(":memory:")
+        connection.execute(
+            "CREATE TABLE events (user_id TEXT, event_name TEXT, event_timestamp TEXT)"
+        )
+        connection.executemany(
+            "INSERT INTO events VALUES (?, ?, ?)",
+            [
+                ("u1", "signup", "2025-01-06T10:00:00"),
+                ("u1", "activated", "2025-01-06T05:00:00"),
+                ("u1", "activated", "2025-01-06T20:00:00"),
+                ("u1", "engaged", "2025-01-06T15:00:00"),
+                ("u1", "purchased", "2025-01-06T23:00:00"),
+            ],
+        )
+        query = Path(__file__).resolve().parents[1] / "sql" / "funnel.sql"
+
+        result = connection.execute(query.read_text(encoding="utf-8")).fetchone()
+
+        self.assertEqual(tuple(result), (1, 1, 0, 0))
+        connection.close()
+
+    def test_sql_experiment_ignores_conversions_before_assignment(self):
+        connection = sqlite3.connect(":memory:")
+        connection.executescript(
+            """
+            CREATE TABLE events (user_id TEXT, event_name TEXT, event_timestamp TEXT);
+            CREATE TABLE experiments (
+                user_id TEXT, experiment_name TEXT, variant TEXT, assigned_at TEXT
+            );
+            INSERT INTO experiments VALUES
+                ('control-user', 'checkout_redesign', 'control', '2025-01-02T00:00:00'),
+                ('treatment-user', 'checkout_redesign', 'treatment', '2025-01-02T00:00:00');
+            INSERT INTO events VALUES
+                ('control-user', 'purchased', '2025-01-02T01:00:00'),
+                ('treatment-user', 'purchased', '2025-01-01T23:00:00');
+            """
+        )
+        query = Path(__file__).resolve().parents[1] / "sql" / "experiment.sql"
+
+        result = connection.execute(query.read_text(encoding="utf-8")).fetchall()
+
+        self.assertEqual([(row[0], row[2]) for row in result], [("control", 1), ("treatment", 0)])
+        connection.close()
 
 
 if __name__ == "__main__":

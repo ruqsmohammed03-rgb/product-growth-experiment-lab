@@ -8,6 +8,7 @@ WITH variant_stats AS (
                 FROM events ev
                 WHERE ev.user_id = e.user_id
                   AND ev.event_name = 'purchased'
+                  AND ev.event_timestamp >= e.assigned_at
             )
         ) AS conversions
     FROM experiments e

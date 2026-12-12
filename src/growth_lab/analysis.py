@@ -71,38 +71,32 @@ def funnel(
     for row in connection.execute(query, params):
         timelines[row["user_id"]].append((row["event_name"], row["event_timestamp"]))
 
-    eligible: set[str] = set(timelines)
-    ordered_users: list[set[str]] = []
-    for step in steps:
-        reached: set[str] = set()
-        for user_id, timeline in timelines.items():
-            timeline.sort(key=lambda item: item[1])
-            for event_name, timestamp in timeline:
-                if event_name != step:
-                    continue
-                if step == steps[0]:
-                    reached.add(user_id)
+    step_counts = [0] * len(steps)
+    for timeline in timelines.values():
+        timeline.sort(key=lambda item: item[1])
+        next_step = 0
+        previous_timestamp: str | None = None
+        for event_name, timestamp in timeline:
+            if (
+                event_name == steps[next_step]
+                and (previous_timestamp is None or timestamp > previous_timestamp)
+            ):
+                step_counts[next_step] += 1
+                previous_timestamp = timestamp
+                next_step += 1
+                if next_step == len(steps):
                     break
-                previous_step = steps[steps.index(step) - 1]
-                if any(
-                    earlier_name == previous_step and earlier_timestamp < timestamp
-                    for earlier_name, earlier_timestamp in timeline
-                ):
-                    reached.add(user_id)
-                    break
-        eligible = reached if not ordered_users else reached & ordered_users[-1]
-        ordered_users.append(eligible)
 
     results: list[FunnelStep] = []
-    for index, (step, step_users) in enumerate(zip(steps, ordered_users)):
-        start_count = len(ordered_users[0])
-        previous_count = len(ordered_users[index - 1]) if index else len(step_users)
+    for index, (step, count) in enumerate(zip(steps, step_counts)):
+        start_count = step_counts[0]
+        previous_count = step_counts[index - 1] if index else count
         results.append(
             FunnelStep(
                 event_name=step,
-                users=len(step_users),
-                conversion_from_start=len(step_users) / start_count if start_count else 0.0,
-                conversion_from_previous=len(step_users) / previous_count if previous_count else 0.0,
+                users=count,
+                conversion_from_start=count / start_count if start_count else 0.0,
+                conversion_from_previous=count / previous_count if previous_count else 0.0,
             )
         )
     return results
@@ -166,6 +160,7 @@ def experiment_comparison(
                         SELECT 1 FROM events ev
                         WHERE ev.user_id = e.user_id
                           AND ev.event_name = ?
+                          AND ev.event_timestamp >= e.assigned_at
                     )
                 ) AS conversions
             FROM experiments e

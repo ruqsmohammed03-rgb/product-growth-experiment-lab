@@ -28,6 +28,8 @@ The primary metric is purchase conversion:
 purchase_rate = purchased_users / assigned_users
 ```
 
+Only purchase events at or after the assignment timestamp count as conversions.
+
 The Python implementation uses:
 
 - pooled conversion rate under the null hypothesis
